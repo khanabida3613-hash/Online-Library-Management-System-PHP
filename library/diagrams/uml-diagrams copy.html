@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Online Library Management System UML Diagrams</title>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({ startOnLoad: true, theme: 'default' });
+  </script>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    h1, h2 { color: #333; }
+    .diagram { margin-bottom: 40px; }
+    .mermaid { background: #fff; border: 1px solid #ddd; padding: 10px; }
+  </style>
+</head>
+<body>
+  <h1>Online Library Management System UML Diagrams</h1>
+  <p>Open this file in a browser and use print/export if you need PDF or image output.</p>
+
+  <div class="diagram">
+    <h2>Use Case Diagram</h2>
+    <div class="mermaid">
+graph TB
+    subgraph Actors
+        Admin((Admin))
+        Student((Student))
+    end
+    
+    subgraph AdminUC["Admin Use Cases"]
+        AU1["Login/Logout"]
+        AU2["Manage Books"]
+        AU3["Manage Authors"]
+        AU4["Manage Categories"]
+        AU5["Issue Book"]
+        AU6["Manage Issued Books"]
+        AU7["Register Students"]
+        AU8["View Student History"]
+        AU9["Change Password"]
+    end
+    
+    subgraph StudentUC["Student Use Cases"]
+        SU1["Login/Logout"]
+        SU2["View Listed Books"]
+        SU3["Check Book Availability"]
+        SU4["View Issued Books"]
+        SU5["View My Profile"]
+        SU6["Change Password"]
+        SU7["Forgot Password"]
+    end
+    
+    Admin -->|Performs| AU1
+    Admin -->|Performs| AU2
+    Admin -->|Performs| AU3
+    Admin -->|Performs| AU4
+    Admin -->|Performs| AU5
+    Admin -->|Performs| AU6
+    Admin -->|Performs| AU7
+    Admin -->|Performs| AU8
+    Admin -->|Performs| AU9
+    
+    Student -->|Performs| SU1
+    Student -->|Performs| SU2
+    Student -->|Performs| SU3
+    Student -->|Performs| SU4
+    Student -->|Performs| SU5
+    Student -->|Performs| SU6
+    Student -->|Performs| SU7
+    
+    AU2 -->|Uses| AU3
+    AU2 -->|Uses| AU4
+    AU5 -->|Uses| AU2
+    AU6 -->|Tracks| AU5
+    </div>
+  </div>
+
+  <div class="diagram">
+    <h2>Class Diagram</h2>
+    <div class="mermaid">
+graph TB
+    subgraph Models
+        A["<b>Admin</b><br/>---<br/>id: int<br/>FullName: string<br/>AdminEmail: string<br/>UserName: string<br/>Password: string<br/>updationDate: timestamp<br/>---<br/>+login()<br/>+logout()<br/>+changePassword()"]
+        
+        S["<b>Student</b><br/>---<br/>id: int<br/>StudentId: string<br/>FullName: string<br/>EmailId: string<br/>MobileNumber: string<br/>Password: string<br/>Status: int<br/>RegDate: timestamp<br/>UpdationDate: timestamp<br/>---<br/>+register()<br/>+login()<br/>+logout()<br/>+updateProfile()<br/>+changePassword()"]
+        
+        B["<b>Book</b><br/>---<br/>id: int<br/>BookName: string<br/>CatId: int<br/>AuthorId: int<br/>ISBNNumber: string<br/>BookPrice: decimal<br/>bookImage: string<br/>isIssued: int<br/>RegDate: timestamp<br/>UpdationDate: timestamp<br/>bookQty: int<br/>---<br/>+add()<br/>+edit()<br/>+delete()<br/>+checkAvailability()"]
+        
+        Au["<b>Author</b><br/>---<br/>id: int<br/>AuthorName: string<br/>creationDate: timestamp<br/>UpdationDate: timestamp<br/>---<br/>+add()<br/>+edit()<br/>+delete()"]
+        
+        C["<b>Category</b><br/>---<br/>id: int<br/>CategoryName: string<br/>Status: int<br/>CreationDate: timestamp<br/>UpdationDate: timestamp<br/>---<br/>+add()<br/>+edit()<br/>+delete()"]
+        
+        IB["<b>IssuedBookDetails</b><br/>---<br/>id: int<br/>BookId: int<br/>StudentID: string<br/>IssuesDate: timestamp<br/>ReturnDate: timestamp<br/>RetrunStatus: int<br/>fine: int<br/>remark: text<br/>---<br/>+issueBook()<br/>+returnBook()<br/>+calculateFine()<br/>+updateStatus()"]
+    end
+    
+    B -->|has| Au
+    B -->|belongs to| C
+    IB -->|references| B
+    IB -->|references| S
+    A -->|manages| B
+    A -->|manages| Au
+    A -->|manages| C
+    A -->|issues| IB
+    A -->|registers| S
+    </div>
+  </div>
+
+  <div class="diagram">
+    <h2>Sequence Diagram - Book Issuance</h2>
+    <div class="mermaid">
+sequenceDiagram
+    actor Admin as Admin User
+    participant UI as UI/Browser
+    participant Server as Web Server
+    participant DB as Database
+    
+    Admin->>UI: Navigate to Issue Book
+    UI->>Server: Load issue-book.php
+    Server->>DB: Fetch list of students and books
+    DB-->>Server: Return students & books data
+    Server-->>UI: Display form with options
+    UI-->>Admin: Show Issue Book Form
+    
+    Admin->>UI: Enter Student ID
+    UI->>Server: AJAX call - get_student.php
+    Server->>DB: Query student details
+    DB-->>Server: Return student info
+    Server-->>UI: Display student name
+    
+    Admin->>UI: Enter Book ID
+    UI->>Server: AJAX call - get_book.php
+    Server->>DB: Query book details & quantity
+    DB-->>Server: Return book info
+    Server-->>UI: Display book name & qty
+    
+    Admin->>UI: Submit Issue Book Form
+    UI->>Server: POST issue-book.php
+    
+    alt Book Available (qty > 0)
+        Server->>DB: INSERT into tblissuedbookdetails
+        DB-->>Server: Insert successful, return lastInsertId
+        Server-->>UI: Redirect to manage-issued-books.php
+        UI-->>Admin: Success message - Book issued
+    else Book Not Available (qty = 0)
+        Server-->>UI: Error message - Book not available
+        UI-->>Admin: Show error
+    end
+    </div>
+  </div>
+
+  <div class="diagram">
+    <h2>Activity Diagram - Admin Workflow</h2>
+    <div class="mermaid">
+graph TD
+    Start([Admin Login]) --> CheckAuth{Session<br/>Valid?}
+    CheckAuth -->|No| Redirect[Redirect to Login]
+    Redirect --> End1([End])
+    
+    CheckAuth -->|Yes| Dashboard["Display Dashboard"]
+    Dashboard --> SelectAction{Select<br/>Action}
+    
+    SelectAction -->|Add Book| AddBook["Fill Add Book Form"]
+    AddBook --> ValidateBook{Validate<br/>Input}
+    ValidateBook -->|Invalid| ErrorBook["Show Error"]
+    ErrorBook --> AddBook
+    ValidateBook -->|Valid| InsertBook["Insert Book to DB"]
+    InsertBook --> UpdateQty["Update Book Quantity"]
+    UpdateQty --> SuccessAdd["Success Message"]
+    SuccessAdd --> RefreshList["Refresh Book List"]
+    
+    SelectAction -->|Edit Book| EditBook["Select Book to Edit"]
+    EditBook --> LoadBook["Load Book Details"]
+    LoadBook --> EditForm["Edit Book Form"]
+    EditForm --> UpdateBook["Update Book in DB"]
+    UpdateBook --> SuccessEdit["Success Message"]
+    SuccessEdit --> RefreshList
+    
+    SelectAction -->|View Books| ViewBooks["Display All Books"]
+    ViewBooks --> FilterBooks{Filter by<br/>Category?}
+    FilterBooks -->|Yes| ApplyFilter["Apply Filter"]
+    ApplyFilter --> DisplayBooks["Display Filtered Books"]
+    FilterBooks -->|No| DisplayBooks
+    
+    SelectAction -->|Issue Book| IssueFlow["Issue Book Process"]
+    IssueFlow --> CheckQty{Book Qty<br/>> 0?}
+    CheckQty -->|No| NotAvail["Book Not Available"]
+    NotAvail --> Dashboard
+    CheckQty -->|Yes| CreateIssue["Create Issue Record"]
+    CreateIssue --> RecordCreated["Record Created"]
+    RecordCreated --> Dashboard
+    
+    RefreshList --> Dashboard
+    DisplayBooks --> Dashboard
+    Dashboard --> Logout{Admin<br/>Logout?}
+    Logout -->|Yes| End2([End])
+    Logout -->|No| SelectAction
+    </div>
+  </div>
+
+  <div class="diagram">
+    <h2>Activity Diagram - Student Workflow</h2>
+    <div class="mermaid">
+graph TD
+    Start([Student Login]) --> CheckAuth{Session<br/>Valid?}
+    CheckAuth -->|No| Redirect[Redirect to Login]
+    Redirect --> End1([End])
+    
+    CheckAuth -->|Yes| Dashboard["Display Student Dashboard"]
+    Dashboard --> SelectAction{Select<br/>Action}
+    
+    SelectAction -->|View Books| LoadBooks["Fetch All Books from DB"]
+    LoadBooks --> DisplayBooks["Display Book List<br/>with Cover Images"]
+    DisplayBooks --> BrowseBooks["Student Browses Books"]
+    
+    BrowseBooks --> SearchBooks{Search or<br/>Filter?}
+    SearchBooks -->|By Category| FilterCat["Filter by Category"]
+    SearchBooks -->|By Author| FilterAuth["Filter by Author"]
+    SearchBooks -->|By Title| SearchTitle["Search by Title"]
+    FilterCat --> DisplayFiltered["Display Filtered Results"]
+    FilterAuth --> DisplayFiltered
+    SearchTitle --> DisplayFiltered
+    SearchBooks -->|No| DisplayBooks
+    
+    DisplayFiltered --> ViewDetail["Click to View Book Details"]
+    ViewDetail --> CheckAvail{Book<br/>Available?}
+    CheckAvail -->|No| NotAvail["Show Out of Stock"]
+    NotAvail --> BrowseBooks
+    CheckAvail -->|Yes| RequestBook["Request/Issue Book"]
+    
+    RequestBook --> CheckRequest{Admin<br/>Approval<br/>Needed?}
+    CheckRequest -->|Auto Approve| BookIssued["Book Issued Successfully"]
+    CheckRequest -->|Manual Review| Pending["Request Pending"]
+    Pending --> FollowUp["Follow-up Later"]
+    FollowUp --> MyIssued
+    
+    BookIssued --> MyIssued["View My Issued Books"]
+    MyIssued --> DisplayIssued["Display Issued Books<br/>with Due Dates"]
+    DisplayIssued --> CheckStatus{Return<br/>Status?}
+    CheckStatus -->|Not Returned| StillOut["Book Still with Student"]
+    StillOut --> MyIssued
+    CheckStatus -->|Returned| ReturnConf["Return Confirmed"]
+    ReturnConf --> MyIssued
+    
+    SelectAction -->|View Profile| ShowProfile["Display Student Profile"]
+    ShowProfile --> Dashboard
+    SelectAction -->|Change Password| ChangePass["Update Password"]
+    ChangePass --> Dashboard
+    
+    Dashboard --> Logout{Student<br/>Logout?}
+    Logout -->|Yes| End2([End])
+    Logout -->|No| SelectAction
+    </div>
+  </div>
+
+  <div class="diagram">
+    <h2>Entity Relationship Diagram</h2>
+    <div class="mermaid">
+graph LR
+    Admin["<b>ADMIN</b><br/>---<br/>PK: id<br/>FullName<br/>AdminEmail<br/>UserName<br/>Password"]
+    
+    Student["<b>STUDENT</b><br/>---<br/>PK: id<br/>StudentId UK<br/>FullName<br/>EmailId<br/>MobileNumber<br/>Password<br/>Status"]
+    
+    Book["<b>BOOK</b><br/>---<br/>PK: id<br/>BookName<br/>ISBNNumber<br/>BookPrice<br/>bookImage<br/>isIssued<br/>bookQty<br/>FK: CatId<br/>FK: AuthorId"]
+    
+    Author["<b>AUTHOR</b><br/>---<br/>PK: id<br/>AuthorName"]
+    
+    Category["<b>CATEGORY</b><br/>---<br/>PK: id<br/>CategoryName<br/>Status"]
+    
+    IssuedBook["<b>ISSUED_BOOK_DETAILS</b><br/>---<br/>PK: id<br/>IssuesDate<br/>ReturnDate<br/>RetrunStatus<br/>fine<br/>remark<br/>FK: BookId<br/>FK: StudentID"]
+    
+    Book -->|written by| Author
+    Book -->|belongs to| Category
+    IssuedBook -->|references| Book
+    IssuedBook -->|references| Student
+    Admin -->|manages| Book
+    Admin -->|manages| Author
+    Admin -->|manages| Category
+    Admin -->|registers| Student
+    Admin -->|creates| IssuedBook
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Online Library Management System UML Diagrams</title>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({ startOnLoad: true, theme: 'default' });
+  </script>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; color: #222; background: #f4f4f4; }
+    h1, h2 { color: #222; }
+    .header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 20px; }
+    .header p { margin: 0; max-width: 60%; }
+    .print-button { padding: 10px 18px; background: #0b69ff; color: white; border: none; border-radius: 4px; cursor: pointer; }
+    .diagram { margin-bottom: 40px; background: white; border: 1px solid #ddd; border-radius: 8px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+    .diagram h2 { margin-top: 0; }
+    .mermaid { background: #fff; border: 1px solid #ddd; padding: 10px; overflow-x: auto; }
+    @media print {
+      body { margin: 10mm; background: #fff; }
+      .header, .print-button { display: none; }
+      .diagram { page-break-after: always; break-after: page; break-inside: avoid; border: none; box-shadow: none; padding: 0; margin: 0; }
+      .diagram:last-child { page-break-after: auto; }
+      .mermaid { border: none; padding: 0; }
+    }
+    @page { size: A4 landscape; margin: 12mm; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <h1>Online Library Management System UML Diagrams</h1>
+      <p>Use the button to print all diagrams or export to PDF. Each diagram is now optimized to appear on a separate printed page.</p>
+    </div>
+    <button class="print-button" onclick="window.print()">Print / Export PDF</button>
+  </div>
+
+  <div class="diagram">
+    <h2>Use Case Diagram</h2>
+    <div class="mermaid">
+graph TB
+    Admin((Admin))
+    Student((Student))
+    AU1["Login"]
+    AU2["Manage Books"]
+    AU3["Issue Books"]
+    AU4["Register Students"]
+    SU1["View Books"]
+    SU2["Check Availability"]
+    SU3["My Profile"]
+    Admin --> AU1
+    Admin --> AU2
+    Admin --> AU3
+    Admin --> AU4
+    Student --> SU1
+    Student --> SU2
+    Student --> SU3
+    </div>
+  </div>
+
+  <div class="diagram">
+    <h2>Class Diagram</h2>
+    <div class="mermaid">
+graph TB
+    Admin["Admin<br/>id, name"]
+    Student["Student<br/>id, name"]
+    Book["Book<br/>id, title"]
+    Author["Author<br/>id, name"]
+    Category["Category<br/>id, name"]
+    Issue["Issue<br/>BookId, StudentId"]
+    Book --> Author
+    Book --> Category
+    Issue --> Book
+    Issue --> Student
+    </div>
+  </div>
+
+  <div class="diagram">
+    <h2>Sequence Diagram</h2>
+    <div class="mermaid">
+sequenceDiagram
+    actor Admin
+    participant UI
+    participant Server
+    participant DB
+    Admin->>UI: Open issue page
+    UI->>Server: Request issue form
+    Server->>DB: Get student/book info
+    DB-->>Server: Return data
+    Server-->>UI: Show form
+    Admin->>UI: Submit issue
+    UI->>Server: Save issue
+    Server->>DB: Insert record
+    DB-->>Server: OK
+    Server-->>UI: Success
+    </div>
+  </div>
+
+  <div class="diagram">
+    <h2>Activity Diagram - Admin</h2>
+    <div class="mermaid">
+graph TD
+    Start([Start]) --> Login["Login"]
+    Login --> Dashboard["Dashboard"]
+    Dashboard --> Manage["Manage Books"]
+    Dashboard --> Issue["Issue Book"]
+    Dashboard --> Register["Register Student"]
+    Manage --> End["Done"]
+    Issue --> End
+    Register --> End
+    </div>
+  </div>
+
+  <div class="diagram">
+    <h2>Activity Diagram - Student</h2>
+    <div class="mermaid">
+graph TD
+    Start([Start]) --> Login["Login"]
+    Login --> Browse["Browse Books"]
+    Browse --> Profile["View Profile"]
+    Profile --> End["Logout"]
+    </div>
+  </div>
+
+  <div class="diagram">
+    <h2>Entity Relationship Diagram</h2>
+    <div class="mermaid">
+graph LR
+    Admin["ADMIN<br/>id, user"]
+    Student["STUDENT<br/>id, name"]
+    Book["BOOK<br/>id, title"]
+    Author["AUTHOR<br/>id, name"]
+    Category["CATEGORY<br/>id, name"]
+    Issue["ISSUE<br/>BookId, StudentID"]
+    Book --> Author
+    Book --> Category
+    Issue --> Book
+    Issue --> Student
+    </div>
+    
+    Student["<b>STUDENT</b><br/>---<br/>PK: id<br/>StudentId UK<br/>FullName<br/>EmailId<br/>MobileNumber<br/>Password<br/>Status"]
+    
+    Book["<b>BOOK</b><br/>---<br/>PK: id<br/>BookName<br/>ISBNNumber<br/>BookPrice<br/>bookImage<br/>isIssued<br/>bookQty<br/>FK: CatId<br/>FK: AuthorId"]
+    
+    Author["<b>AUTHOR</b><br/>---<br/>PK: id<br/>AuthorName"]
+    
+    Category["<b>CATEGORY</b><br/>---<br/>PK: id<br/>CategoryName<br/>Status"]
+    
+    IssuedBook["<b>ISSUED_BOOK_DETAILS</b><br/>---<br/>PK: id<br/>IssuesDate<br/>ReturnDate<br/>RetrunStatus<br/>fine<br/>remark<br/>FK: BookId<br/>FK: StudentID"]
+    
+    Book -->|written by| Author
+    Book -->|belongs to| Category
+    IssuedBook -->|references| Book
+    IssuedBook -->|references| Student
+    Admin -->|manages| Book
+    Admin -->|manages| Author
+    Admin -->|manages| Category
+    Admin -->|registers| Student
+    Admin -->|creates| IssuedBook
+    </div>
+  </div>
+</body>
+</html>
